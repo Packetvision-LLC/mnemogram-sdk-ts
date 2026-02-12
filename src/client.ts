@@ -1,5 +1,6 @@
 import fetch from 'node-fetch';
 import FormData from 'form-data';
+import { LRUCache } from './cache.js';
 import {
   MnemogramOptions,
   Memory,
@@ -20,19 +21,42 @@ export class MnemogramClient {
   private apiKey: string;
   private baseUrl: string;
   private timeout: number;
+  private cache?: LRUCache<any>;
 
   constructor(apiKey: string, options: MnemogramOptions = {}) {
     this.apiKey = apiKey;
     this.baseUrl = options.baseUrl || 'https://api.mnemogram.com';
     this.timeout = options.timeout || 30000;
+
+    if (options.cache) {
+      this.cache = new LRUCache({
+        ttl: options.cacheTTL || 300, // 5 minutes default
+        maxEntries: options.cacheMaxEntries || 100
+      });
+    }
+  }
+
+  private getCacheKey(endpoint: string, method: string, body?: any): string {
+    const bodyStr = body ? JSON.stringify(body) : '';
+    return `${method}:${endpoint}:${bodyStr}`;
   }
 
   private async makeRequest(
     endpoint: string,
     method: 'GET' | 'POST' | 'DELETE' = 'GET',
     body?: any,
-    isFormData: boolean = false
+    isFormData: boolean = false,
+    skipCache: boolean = false
   ): Promise<any> {
+    // Check cache for GET and POST requests (search/recall operations)
+    if (!skipCache && this.cache && (method === 'GET' || (method === 'POST' && (endpoint.includes('/search') || endpoint.includes('/recall'))))) {
+      const cacheKey = this.getCacheKey(endpoint, method, body);
+      const cachedResult = this.cache.get(cacheKey);
+      if (cachedResult) {
+        return cachedResult;
+      }
+    }
+
     const url = `${this.baseUrl}${endpoint}`;
     const headers: Record<string, string> = {
       'Authorization': `Bearer ${this.apiKey}`,
@@ -60,6 +84,12 @@ export class MnemogramClient {
       if (!response.ok) {
         const error: MnemogramError = data as MnemogramError;
         throw new Error(`Mnemogram API Error: ${error.message || error.error}`);
+      }
+
+      // Cache successful responses for search/recall operations
+      if (!skipCache && this.cache && (method === 'GET' || (method === 'POST' && (endpoint.includes('/search') || endpoint.includes('/recall'))))) {
+        const cacheKey = this.getCacheKey(endpoint, method, body);
+        this.cache.set(cacheKey, data);
       }
 
       return data;
@@ -91,7 +121,7 @@ export class MnemogramClient {
       formData.append('file', file as any);
     }
 
-    return this.makeRequest('/v1/memories', 'POST', formData, true);
+    return this.makeRequest('/v1/memories', 'POST', formData, true, true); // Skip cache for ingest
   }
 
   /**
@@ -127,7 +157,7 @@ export class MnemogramClient {
    * Delete a memory
    */
   async deleteMemory(memoryId: string): Promise<void> {
-    await this.makeRequest(`/v1/memories/${memoryId}`, 'DELETE');
+    await this.makeRequest(`/v1/memories/${memoryId}`, 'DELETE', undefined, false, true); // Skip cache for delete
   }
 
   /**
@@ -152,13 +182,32 @@ export class MnemogramClient {
     const body: CreateApiKeyRequest = { name };
     if (permissions) body.permissions = permissions;
     
-    return this.makeRequest('/v1/api-keys', 'POST', body);
+    return this.makeRequest('/v1/api-keys', 'POST', body, false, true); // Skip cache for create
   }
 
   /**
    * Revoke an API key
    */
   async revokeApiKey(keyId: string): Promise<void> {
-    await this.makeRequest(`/v1/api-keys/${keyId}`, 'DELETE');
+    await this.makeRequest(`/v1/api-keys/${keyId}`, 'DELETE', undefined, false, true); // Skip cache for delete
+  }
+
+  /**
+   * Clear the cache
+   */
+  clearCache(): void {
+    if (this.cache) {
+      this.cache.clear();
+    }
+  }
+
+  /**
+   * Get cache statistics
+   */
+  getCacheStats(): { size: number; enabled: boolean } {
+    return {
+      size: this.cache?.size() || 0,
+      enabled: !!this.cache
+    };
   }
 }

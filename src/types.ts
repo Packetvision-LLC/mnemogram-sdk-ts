@@ -1,6 +1,9 @@
 export interface MnemogramOptions {
   baseUrl?: string;
   timeout?: number;
+  cache?: boolean;
+  cacheTTL?: number; // in seconds, default 300 (5 minutes)
+  cacheMaxEntries?: number; // default 100
 }
 
 export interface Memory {

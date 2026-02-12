@@ -15,7 +15,10 @@ import { MnemogramClient } from '@mnemogram/sdk';
 
 // Initialize the client
 const client = new MnemogramClient('your-api-key', {
-  baseUrl: 'https://api.mnemogram.com' // optional
+  baseUrl: 'https://api.mnemogram.com', // optional
+  cache: true, // Enable caching (default: false)
+  cacheTTL: 300, // Cache TTL in seconds (default: 300 = 5 minutes)
+  cacheMaxEntries: 100 // Max cache entries (default: 100)
 });
 
 // Upload a memory
@@ -50,6 +53,9 @@ new MnemogramClient(apiKey: string, options?: MnemogramOptions)
 - `apiKey` - Your Mnemogram API key
 - `options.baseUrl` - Base URL for the API (default: 'https://api.mnemogram.com')
 - `options.timeout` - Request timeout in milliseconds (default: 30000)
+- `options.cache` - Enable client-side caching (default: false)
+- `options.cacheTTL` - Cache TTL in seconds (default: 300)
+- `options.cacheMaxEntries` - Maximum cache entries (default: 100)
 
 ### Methods
 
@@ -163,6 +169,53 @@ await client.revokeApiKey('key-id');
 
 **Parameters:**
 - `keyId` - ID of the key to revoke
+
+#### `clearCache()`
+
+Clear the client-side cache (if caching is enabled).
+
+```typescript
+client.clearCache();
+```
+
+#### `getCacheStats()`
+
+Get cache statistics.
+
+```typescript
+const stats = client.getCacheStats();
+console.log(`Cache size: ${stats.size}, Enabled: ${stats.enabled}`);
+```
+
+**Returns:** Object with `size` (number of cached entries) and `enabled` (boolean)
+
+## Caching
+
+The SDK supports client-side caching for search and recall operations to improve performance and reduce API calls.
+
+```typescript
+const client = new MnemogramClient('your-api-key', {
+  cache: true, // Enable caching
+  cacheTTL: 300, // 5 minutes TTL
+  cacheMaxEntries: 100 // Max 100 cached responses
+});
+
+// First call hits the API
+const results1 = await client.recall('machine learning');
+
+// Second identical call returns cached result
+const results2 = await client.recall('machine learning'); // From cache
+
+// Clear cache when needed
+client.clearCache();
+```
+
+**Caching behavior:**
+- Only `search()` and `recall()` operations are cached
+- Cache keys are based on query parameters (query + memoryId)
+- Cache automatically evicts expired entries
+- LRU eviction when max entries exceeded
+- Mutation operations (ingest, delete, etc.) are never cached
 
 ## Error Handling
 
