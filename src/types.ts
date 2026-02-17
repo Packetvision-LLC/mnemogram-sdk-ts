@@ -16,10 +16,13 @@ export interface Memory {
   status?: 'processing' | 'ready' | 'error';
 }
 
+// Type for file uploads that works in both Node.js and browser environments
+export type FileInput = Buffer | string | { name: string; stream?: () => ReadableStream };
+
 export interface IngestRequest {
   name: string;
   description: string;
-  file: File | Buffer | string;
+  file: FileInput;
 }
 
 export interface IngestResponse {

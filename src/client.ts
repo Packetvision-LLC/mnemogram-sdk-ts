@@ -14,7 +14,8 @@ import {
   ApiKey,
   CreateApiKeyRequest,
   CreateApiKeyResponse,
-  MnemogramError
+  MnemogramError,
+  FileInput
 } from './types.js';
 
 export class MnemogramClient {
@@ -104,7 +105,7 @@ export class MnemogramClient {
   /**
    * Upload a memory to Mnemogram
    */
-  async ingest(name: string, description: string, file: File | Buffer | string): Promise<IngestResponse> {
+  async ingest(name: string, description: string, file: FileInput): Promise<IngestResponse> {
     const formData = new FormData();
     formData.append('name', name);
     formData.append('description', description);
