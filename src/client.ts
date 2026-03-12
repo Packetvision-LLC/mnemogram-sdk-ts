@@ -4,7 +4,6 @@ import { LRUCache } from './cache.js';
 import {
   MnemogramOptions,
   Memory,
-  IngestRequest,
   IngestResponse,
   SearchRequest,
   SearchResponse,
@@ -98,7 +97,7 @@ export class MnemogramClient {
       if (error instanceof Error) {
         throw error;
       }
-      throw new Error(`Network error: ${error}`);
+      throw new Error(`Network error: ${String(error)}`);
     }
   }
 
