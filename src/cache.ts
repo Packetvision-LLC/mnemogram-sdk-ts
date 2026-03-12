@@ -69,7 +69,6 @@ export class LRUCache<T> {
   }
 
   private cleanup(): void {
-    const now = Date.now();
     for (const [key, entry] of this.cache.entries()) {
       if (this.isExpired(entry)) {
         this.cache.delete(key);

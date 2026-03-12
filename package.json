@@ -17,19 +17,32 @@
     "build:esm": "tsc --project tsconfig.esm.json",
     "build:cjs": "tsc --project tsconfig.cjs.json",
     "build:types": "tsc --project tsconfig.types.json",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "lint": "eslint src --ext .ts",
+    "validate": "npm run lint && npm run typecheck && npm run build",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run clean && npm run build"
   },
-  "keywords": ["mnemogram", "api", "sdk", "typescript", "memory"],
+  "keywords": [
+    "mnemogram",
+    "api",
+    "sdk",
+    "typescript",
+    "memory"
+  ],
   "author": "Mnemogram",
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^18.0.0",
+    "eslint": "^10.0.3",
+    "globals": "^17.4.0",
     "typescript": "^5.0.0",
-    "@types/node": "^18.0.0"
+    "typescript-eslint": "^8.57.0"
   },
   "dependencies": {
-    "node-fetch": "^3.3.0",
-    "form-data": "^4.0.0"
+    "form-data": "^4.0.0",
+    "node-fetch": "^3.3.0"
   },
   "files": [
     "dist/**/*"

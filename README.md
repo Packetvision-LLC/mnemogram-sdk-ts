@@ -10,6 +10,24 @@ npm install @mnemogram/sdk
 
 ## Quick Start
 
+## Development
+
+This repository ships with repo-owned validation commands for local and CI use:
+
+```bash
+npm install
+npm run lint
+npm run typecheck
+npm run build
+npm run validate
+```
+
+- `npm run lint` runs ESLint against the TypeScript source.
+- `npm run typecheck` runs `tsc --noEmit` against the SDK sources.
+- `npm run build` emits the ESM, CJS, and type declaration bundles.
+- `npm run validate` runs lint, typecheck, and build in sequence.
+
+
 ```typescript
 import { MnemogramClient } from '@mnemogram/sdk';
 
