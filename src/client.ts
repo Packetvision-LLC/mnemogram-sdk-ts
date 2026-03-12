@@ -4,7 +4,6 @@ import { LRUCache } from './cache.js';
 import {
   MnemogramOptions,
   Memory,
-  IngestRequest,
   IngestResponse,
   SearchRequest,
   SearchResponse,

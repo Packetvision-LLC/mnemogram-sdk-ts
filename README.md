@@ -371,6 +371,26 @@ interface Usage {
 }
 ```
 
+## Development
+
+### Local setup
+
+```bash
+npm install
+```
+
+### Validation
+
+Run the same checks locally that GitHub Actions runs for pull requests:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The repository CI workflow runs those same commands on pushes to `main` and on pull requests.
+
 ## Examples
 
 See the [examples/](./examples/) directory for complete working examples:
