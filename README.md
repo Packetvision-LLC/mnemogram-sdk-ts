@@ -381,6 +381,28 @@ See the [examples/](./examples/) directory for complete working examples:
 - **[batch-recall.ts](./examples/batch-recall.ts)** - Efficient batch queries
 - **[openclaw-integration.ts](./examples/openclaw-integration.ts)** - Using with OpenClaw agents
 
+## Contributor Validation
+
+Before opening a PR, run the repository's canonical validation command:
+
+```bash
+npm run build
+```
+
+The package currently treats build output as the required local quality gate.
+
+## Release Workflow
+
+`@mnemogram/sdk` uses a conservative release path:
+
+- merge reviewed changes to `main`
+- prepare a dedicated version-bump / release PR
+- run the manual **Release Gate** GitHub Actions workflow
+- inspect the generated `npm pack` artifact
+- publish manually from a trusted maintainer environment
+
+This repo intentionally does **not** auto-publish from GitHub Actions. See [RELEASING.md](./RELEASING.md) for the authoritative release procedure.
+
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
